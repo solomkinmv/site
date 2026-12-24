@@ -21,14 +21,16 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({params}: Props) {
     const { tag } = await params;
+    const title = `Posts about ${tag} | Maksym Solomkin`;
+    const description = `Articles by Maksym Solomkin about ${tag}: tutorials, setup notes, and lessons learned.`;
     return {
-        title: `Posts about ${tag}`,
+        title,
         alternates: {canonical: `/tags/${encodeURIComponent(tag)}`},
-        description: `Browse blog posts tagged with "${tag}" covering software engineering topics and tutorials.`,
+        description,
         openGraph: {
             images: ['/opengraph-image.png'],
-            title: `Posts about ${tag}`,
-            description: `Browse blog posts tagged with "${tag}" covering software engineering topics and tutorials.`,
+            title,
+            description,
         },
     }
 }

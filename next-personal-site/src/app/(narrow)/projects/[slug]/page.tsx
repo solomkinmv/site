@@ -5,6 +5,10 @@ import {notFound} from "next/navigation";
 import {ArrowLeft, ArrowRight, ArrowUpRight} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {projects} from "@/lib/projects";
+import {author, siteUrl} from "@/lib/site";
+import {cn} from "@/lib/utils";
+import {JsonLd} from "@/components/json-ld";
+import {ProjectPreview} from "@/components/project-preview";
 
 type Props = {params: Promise<{slug: string}>};
 
@@ -38,9 +42,8 @@ export default async function ProjectPage({params}: Props) {
     if (!project?.details) notFound();
 
     const details = project.details;
-    const pageUrl = `https://solomk.in${project.href}`;
+    const pageUrl = `${siteUrl}${project.href}`;
     const jsonLd = {
-        "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": pageUrl,
         url: pageUrl,
@@ -50,18 +53,20 @@ export default async function ProjectPage({params}: Props) {
             "@type": "SoftwareApplication",
             name: project.title,
             description: details.description,
-            url: new URL(project.appUrl, "https://solomk.in").href,
-            image: `https://solomk.in${project.image}`,
+            url: new URL(project.appUrl, siteUrl).href,
+            image: `${siteUrl}${project.image}`,
             applicationCategory: details.applicationCategory,
             operatingSystem: details.operatingSystem,
             featureList: details.features.map(feature => feature.title),
-            author: {"@type": "Person", name: "Maksym Solomkin", url: "https://solomk.in"},
+            ...(details.gallery && {screenshot: details.gallery.map(shot => `${siteUrl}${shot.src}`)}),
+            offers: {"@type": "Offer", price: "0", priceCurrency: "USD"},
+            author,
         },
     };
 
     return (
         <article>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c")}} />
+            <JsonLd data={jsonLd} />
             <Link href="/#projects" className="mb-8 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="size-4" aria-hidden="true" /> All projects
             </Link>
@@ -74,6 +79,13 @@ export default async function ProjectPage({params}: Props) {
                     <Button asChild className="h-11 rounded-full px-5">
                         <Link href={project.appUrl}>{project.action} <ArrowUpRight aria-hidden="true" /></Link>
                     </Button>
+                    {details.links.map(link => (
+                        <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+                            {link.label} {link.href.startsWith("/")
+                                ? <ArrowRight className="size-4" aria-hidden="true" />
+                                : <ArrowUpRight className="size-4" aria-hidden="true" />}
+                        </Link>
+                    ))}
                     {project.source && (
                         <Link href={project.source} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                             Source on GitHub <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -94,6 +106,25 @@ export default async function ProjectPage({params}: Props) {
                 </div>
             </section>
 
+            {details.gallery && (
+                <section className="border-t py-9" aria-labelledby="gallery-title">
+                    <h2 id="gallery-title" className="font-display text-3xl tracking-tight">A closer look</h2>
+                    <div className={cn("mt-7 grid gap-x-5 gap-y-8", details.gallery.length > 2 ? "grid-cols-2 md:grid-cols-4" : "sm:grid-cols-2")}>
+                        {details.gallery.map(shot => {
+                            const portrait = shot.height > shot.width;
+                            return (
+                                <figure key={shot.src}>
+                                    <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height}
+                                        sizes={portrait ? "(max-width: 767px) 45vw, 225px" : "(max-width: 639px) 100vw, 470px"}
+                                        className={cn("h-auto w-full", !portrait && "rounded-xl border")} />
+                                    <figcaption className="mt-3 text-sm text-muted-foreground">{shot.caption}</figcaption>
+                                </figure>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
+
             <section className="border-t py-9" aria-labelledby="features-title">
                 <h2 id="features-title" className="font-display text-3xl tracking-tight">What it does</h2>
                 <dl className="mt-7 grid gap-x-12 gap-y-7 sm:grid-cols-2">
@@ -104,19 +135,18 @@ export default async function ProjectPage({params}: Props) {
                         </div>
                     ))}
                 </dl>
-                {details.resource && (
-                    <Link href={details.resource.href} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm text-highlight hover:underline underline-offset-4">
-                        {details.resource.label} <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                )}
             </section>
 
             <nav className="mt-3 border-t pt-8" aria-label="Other projects">
-                <h2 className="mb-4 text-sm font-semibold">Explore another project</h2>
-                <div className="flex flex-wrap gap-x-8 gap-y-2">
+                <h2 className="font-display text-3xl tracking-tight">More projects</h2>
+                <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-4">
                     {projects.filter(other => other.id !== project.id).map(other => (
-                        <Link key={other.id} href={other.href} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-                            {other.title} <ArrowRight className="size-4" aria-hidden="true" />
+                        <Link key={other.id} href={other.href} className="group block">
+                            <div className="overflow-hidden rounded-lg border bg-muted">
+                                <ProjectPreview project={other} sizes="(max-width: 767px) 45vw, 225px" />
+                            </div>
+                            <span className="mt-3 block text-sm font-semibold transition-colors group-hover:text-highlight">{other.title}</span>
+                            <span className="mt-1 block text-xs text-muted-foreground">{other.category}</span>
                         </Link>
                     ))}
                 </div>

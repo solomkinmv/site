@@ -1,67 +1,23 @@
-import {MetadataRoute} from 'next'
+import type {MetadataRoute} from "next";
 import {getPostsMeta} from "@/lib/posts";
 import {projects} from "@/lib/projects";
+import {siteUrl} from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const ChangeFrequency = {
-    ALWAYS: 'always',
-    HOURLY: 'hourly',
-    DAILY: 'daily',
-    WEEKLY: 'weekly',
-    MONTHLY: 'monthly',
-    YEARLY: 'yearly',
-    NEVER: 'never',
-} as const;
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const sitePages = [
-        {
-            url: 'https://solomk.in',
-            lastModified: new Date(),
-            changeFrequency: ChangeFrequency.WEEKLY,
-            priority: 1,
-        },
-        {
-            url: 'https://solomk.in/posts',
-            lastModified: new Date(),
-            changeFrequency: ChangeFrequency.WEEKLY,
-            priority: 0.5,
-        },
-        {
-            url: 'https://solomk.in/leetcode-tree-visualizer',
-            lastModified: new Date(),
-            changeFrequency: ChangeFrequency.WEEKLY,
-            priority: 0.9,
-        },
-        ...projects.map(project => ({
-            url: `https://solomk.in${project.href}`,
-            lastModified: new Date(),
-            changeFrequency: ChangeFrequency.MONTHLY,
-            priority: 0.8,
+    const posts = await getPostsMeta();
+    const tags = [...new Set(posts.flatMap(post => post.tags))];
+
+    return [
+        {url: siteUrl},
+        {url: `${siteUrl}/posts`, lastModified: posts[0]?.date},
+        {url: `${siteUrl}/leetcode-tree-visualizer`},
+        ...projects.map(project => ({url: `${siteUrl}${project.href}`})),
+        ...posts.map(post => ({url: `${siteUrl}/posts/${post.id}`, lastModified: post.date})),
+        ...tags.map(tag => ({
+            url: `${siteUrl}/tags/${tag}`,
+            lastModified: posts.find(post => post.tags.includes(tag))?.date,
         })),
     ];
-
-    const postsMeta = await getPostsMeta();
-    const tags = new Set<string>();
-    postsMeta?.forEach(postMeta => {
-        postMeta.tags.forEach(tag => tags.add(tag));
-        sitePages.push({
-            url: `https://solomk.in/posts/${postMeta.id}`,
-            lastModified: new Date(postMeta.date),
-            changeFrequency: ChangeFrequency.WEEKLY,
-            priority: 0.8,
-        })
-    })
-
-    tags.forEach(tag => {
-        sitePages.push({
-            url: `https://solomk.in/tags/${tag}`,
-            lastModified: new Date(),
-            changeFrequency: ChangeFrequency.WEEKLY,
-            priority: 0.5,
-        })
-    })
-
-    return sitePages;
 }

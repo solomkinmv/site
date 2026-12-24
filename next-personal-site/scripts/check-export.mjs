@@ -12,7 +12,7 @@ const shortcuts = readFileSync(path.join(output, 'posts/auto-mute-iphone-at-work
 const imageRow = shortcuts.match(/<div data-slot="image-row"[^>]*>([\s\S]*?)<\/div>/)?.[1];
 assert.equal([...imageRow?.matchAll(/<img\b/g) ?? []].length, 2, 'Article: image row must render both screenshots.');
 assert.equal([...imageRow?.matchAll(/aria-label="Enlarge /g) ?? []].length, 2, 'Article: both screenshots must offer enlargement.');
-for (const project of ['polidict', 'hotkys', 'medical-codes', 'leetcode-tree-visualizer']) {
+for (const project of ['polidict', 'trailframe', 'hotkys', 'medical-codes', 'leetcode-tree-visualizer']) {
     assert.ok(home.includes(`id="${project}"`), `Homepage: missing project ${project}`);
 }
 const recentWriting = home.match(/<section\b[^>]*aria-labelledby="writing-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
@@ -89,6 +89,10 @@ for (const file of pages) {
     }
 }
 
+const jsonLdOf = html => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
+assert.deepEqual(jsonLdOf(home)?.['@graph'].map(node => node['@type']), ['Person', 'WebSite', 'ProfilePage'], 'Homepage: incomplete structured data');
+assert.equal(jsonLdOf(treePost)?.['@type'], 'BlogPosting', 'Article: missing structured data');
+
 const manifest = JSON.parse(readFileSync(path.join(output, 'manifest.webmanifest'), 'utf8'));
 for (const icon of manifest.icons) checkPath(new URL(icon.src, 'https://solomk.in'), 'manifest');
 const sitemap = readFileSync(path.join(output, 'sitemap.xml'), 'utf8');
@@ -96,7 +100,7 @@ for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) checkPath(new UR
 
 const projectTitles = new Set();
 const projectDescriptions = new Set();
-for (const route of ['/projects/polidict', '/projects/hotkys', '/apps/medical-codes', '/projects/leetcode-tree-visualizer']) {
+for (const route of ['/projects/polidict', '/projects/trailframe', '/projects/hotkys', '/apps/medical-codes', '/projects/leetcode-tree-visualizer']) {
     assert.ok(home.includes(`href="${route}"`), `Homepage: missing project description link ${route}`);
     assert.ok(sitemap.includes(`<loc>https://solomk.in${route}</loc>`), `Sitemap: missing project ${route}`);
     const html = readFileSync(path.join(output, `${route}.html`), 'utf8');
@@ -107,7 +111,7 @@ for (const route of ['/projects/polidict', '/projects/hotkys', '/apps/medical-co
     projectTitles.add(title);
     projectDescriptions.add(description);
     assert.ok(html.includes(`property="og:url" content="https://solomk.in${route}"`), `${route}: incorrect sharing URL`);
-    const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
+    const jsonLd = jsonLdOf(html);
     assert.equal(jsonLd?.url, `https://solomk.in${route}`, `${route}: incorrect structured data URL`);
     assert.equal(jsonLd?.mainEntity?.['@type'], 'SoftwareApplication', `${route}: missing app structured data`);
     const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => new URL(match[1], 'https://solomk.in').href);

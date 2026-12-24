@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from "next/link";
+import {profiles} from "@/lib/site";
 import {ThemeToggle} from "@/components/ui/theme-toggle";
 
 export const Footer = () => {
@@ -8,13 +9,16 @@ export const Footer = () => {
             <p>© {new Date().getFullYear()} Maksym Solomkin</p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <nav aria-label="Social links" className="flex flex-wrap gap-x-5">
-                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href="https://github.com/solomkinmv">
+                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href={profiles.github}>
                         GitHub
                     </Link>
-                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href="https://twitter.com/solomkinmv">
+                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href={profiles.linkedin}>
+                        LinkedIn
+                    </Link>
+                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href={profiles.twitter}>
                         Twitter
                     </Link>
-                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href="https://mastodon.social/@solomkinmv" rel="me">
+                    <Link className="inline-flex min-h-11 items-center transition-colors hover:text-foreground" href={profiles.mastodon} rel="me">
                         Mastodon
                     </Link>
                 </nav>
