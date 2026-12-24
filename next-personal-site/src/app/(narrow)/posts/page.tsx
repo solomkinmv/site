@@ -5,14 +5,17 @@ import {Tag} from "@/components/ui/tag";
 import Link from "next/link";
 import type {Metadata} from "next";
 
+const title = "Software Engineering Blog | Maksym Solomkin";
+const description = "Articles by Maksym Solomkin on AWS, Spring Boot, TypeScript, React, macOS, and developer productivity.";
+
 export const metadata: Metadata = {
-    title: "All Posts",
+    title,
     alternates: {canonical: '/posts'},
-    description: "Browse all blog posts about software engineering, Spring Boot, AWS, TypeScript, React, and developer productivity.",
+    description,
     openGraph: {
         images: ['/opengraph-image.png'],
-        title: "All Posts",
-        description: "Browse all blog posts about software engineering, Spring Boot, AWS, TypeScript, React, and developer productivity.",
+        title,
+        description,
     },
 };
 

@@ -5,6 +5,8 @@ import getFormattedDate from "@/lib/getFormattedDate";
 import Link from "next/link";
 import {Tag} from "@/components/ui/tag";
 import {TypographyH1} from "@/components/ui/typography";
+import {JsonLd} from "@/components/json-ld";
+import {author, siteUrl} from "@/lib/site";
 import {TableOfContents} from "@/components/blog/TableOfContents";
 
 export const revalidate = 86400
@@ -48,6 +50,7 @@ export async function generateMetadata({params}: Props) {
             url: `/posts/${slug}`,
             images: [{ url: image }],
             publishedTime: meta.date,
+            authors: [siteUrl],
             tags: meta.tags,
         },
         twitter: {
@@ -66,6 +69,21 @@ export default async function Post({params}: Props) {
 
     const {meta, content} = current
 
+    const pageUrl = `${siteUrl}/posts/${slug}`
+    const jsonLd = {
+        "@type": "BlogPosting",
+        "@id": pageUrl,
+        mainEntityOfPage: pageUrl,
+        url: pageUrl,
+        headline: meta.title,
+        description: meta.description ?? meta.summary,
+        image: `${siteUrl}${meta.image ?? '/opengraph-image.png'}`,
+        datePublished: meta.date,
+        inLanguage: "en",
+        keywords: meta.tags,
+        author,
+    }
+
     const pubDate = getFormattedDate(meta.date)
 
     const tags = meta.tags.map((tag, i) => (
@@ -74,6 +92,7 @@ export default async function Post({params}: Props) {
 
     return (
         <>
+            <JsonLd data={jsonLd} />
             <TableOfContents />
             <article className="prose reading-prose max-w-3xl mx-auto">
                 <div className="not-prose mb-10 border-b pb-8">

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {Button} from "@/components/ui/button";
+import {JsonLd} from "@/components/json-ld";
+import {author} from "@/lib/site";
 import { Search, BookmarkCheck, Globe, WifiOff, Moon, Layers, ArrowLeft } from "lucide-react";
 
 const appStoreUrl =
@@ -27,7 +29,6 @@ export const metadata: Metadata = {
 
 export default function MedichniKodiPage() {
     const jsonLd = {
-        "@context": "https://schema.org",
         "@type": "WebPage",
         "@id": pageUrl,
         url: pageUrl,
@@ -43,13 +44,14 @@ export default function MedichniKodiPage() {
             applicationCategory: "MedicalApplication",
             operatingSystem: "iOS",
             featureList: ["АКМІ та МКХ-10", "Офлайн-пошук", "Закладки", "Українська та англійська мови"],
-            author: {"@type": "Person", name: "Maksym Solomkin", url: "https://solomk.in"},
+            offers: {"@type": "Offer", price: "0", priceCurrency: "USD"},
+            author,
         },
     };
 
     return (
         <div className="max-w-3xl mx-auto" lang="uk">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd).replace(/</g, "\\u003c")}} />
+            <JsonLd data={jsonLd} />
             <Link href="/#projects" className="mb-8 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="size-4" aria-hidden="true" /> Усі проєкти
             </Link>
